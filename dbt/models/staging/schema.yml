@@ -1,0 +1,258 @@
+# ---------------------------------------------------------------- #
+# Tests and documentation for all staging models
+# ---------------------------------------------------------------- #
+
+version: 2
+
+models:
+  - name: stg_customers
+    description: "Cleaned customer data with standardized formatting"
+    columns:
+      - name: customer_id
+        description: "5-character customer code (Primary Key)"
+        tests:
+          - unique
+          - not_null
+      - name: company_name
+        description: "Customer company name"
+        tests:
+          - not_null
+      - name: contact_name
+        description: "Primary contact person name"
+      - name: address
+        description: "Street address"
+      - name: city
+        description: "City name"
+      - name: region
+        description: "State/region/province"
+      - name: postal_code
+        description: "Postal code"
+      - name: country
+        description: "Country code in uppercase"
+      - name: phone
+        description: "Contact phone number"
+        
+  - name: stg_employees
+    description: "Employee data with manager info"
+    columns:
+      - name: employee_id
+        description: "Auto-incrementing employee ID (Primary Key)"
+        tests:
+          - unique
+          - not_null
+      - name: last_name
+        description: "Employee last name"
+        tests:
+          - not_null
+      - name: first_name
+        description: "Employee first name"
+        tests:
+          - not_null
+      - name: full_name
+        description: "Calculated: first_name || ' ' || last_name"
+        tests:
+          - not_null
+      - name: title
+        description: "Job title (e.g., 'Sales Representative')"
+      - name: birth_date
+        description: "Date of birth"
+      - name: hire_date
+        description: "Date hired"
+      - name: address
+        description: "Street address"
+      - name: city
+        description: "City name"
+      - name: region
+        description: "State/region/province"
+      - name: postal_code
+        description: "Postal code"
+      - name: country
+        description: "Country code in uppercase"
+      - name: phone
+        description: "Contact phone number"
+      - name: reports_to
+        description: "Manager's employee_id (Foreign Key to employees)"
+      - name: salary
+        description: "Annual salary"
+        tests:
+          - not_null
+      - name: manager_name
+        description: "Manager's full name (from self-join)"
+      - name: manager_title
+        description: "Manager's job title (from self-join)"
+      - name: years_of_service
+        description: "Calculated: years since hire_date"
+      - name: age
+        description: "Calculated: current age from birth_date"
+        
+  - name: stg_categories
+    description: "Product categories"
+    columns:
+      - name: category_id
+        description: "Auto-incrementing category ID (Primary Key)"
+        tests:
+          - unique
+          - not_null
+      - name: category_name
+        description: "Category name"
+        tests:
+          - unique
+          - not_null
+      - name: description
+        description: "Category description"
+          
+  - name: stg_suppliers
+    description: "Supplier companies"
+    columns:
+      - name: supplier_id
+        description: "Auto-incrementing supplier ID (Primary Key)"
+        tests:
+          - unique
+          - not_null
+      - name: company_name
+        description: "Supplier company name"
+        tests:
+          - not_null
+      - name: contact_name
+        description: "Primary contact person"
+      - name: address
+        description: "Street address"
+      - name: city
+        description: "City name"
+      - name: region
+        description: "State/region/province"
+      - name: postal_code
+        description: "Postal code"
+      - name: country
+        description: "Country code in uppercase"
+      - name: phone
+        description: "Contact phone number"
+          
+  - name: stg_products
+    description: "Product catalog with category and supplier context"
+    columns:
+      - name: product_id
+        description: "Auto-incrementing product ID (Primary Key)"
+        tests:
+          - unique
+          - not_null
+      - name: product_name
+        description: "Product name"
+        tests:
+          - not_null
+      - name: supplier_id
+        description: "Foreign Key to suppliers"
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_suppliers')
+              field: supplier_id
+      - name: category_id
+        description: "Foreign Key to categories"
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_categories')
+              field: category_id
+      - name: unit_price
+        description: "Current price per unit"
+        tests:
+          - not_null
+      - name: units_in_stock
+        description: "Current inventory count"
+        tests:
+          - not_null
+      - name: category_name
+        description: "Denormalized category name from categories table"
+      - name: supplier_name
+        description: "Denormalized supplier company name"
+      - name: stock_status
+        description: "Calculated: Out of Stock / Low Stock / In Stock"
+        tests:
+          - accepted_values:
+              values: ['Out of Stock', 'Low Stock', 'In Stock']
+
+  - name: stg_orders
+    description: "Order header with delivery metrics"
+    columns:
+      - name: order_id
+        description: "Auto-incrementing order ID (Primary Key)"
+        tests:
+          - unique
+          - not_null
+      - name: customer_id
+        description: "Foreign Key to customers"
+        tests:
+          - relationships:
+              to: ref('stg_customers')
+              field: customer_id
+      - name: employee_id
+        description: "Employee who processed the order"
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_employees')
+              field: employee_id
+      - name: order_date
+        description: "Date order was placed"
+        tests:
+          - not_null
+      - name: required_date
+        description: "Date customer needs the order"
+      - name: shipped_date
+        description: "Date order was actually shipped"
+      - name: ship_address
+        description: "Shipping street address"
+      - name: ship_postal_code
+        description: "Shipping Postal code"
+      - name: days_to_ship
+        description: "Calculated: shipped_date - order_date"
+      - name: days_early_late
+        description: "Calculated: days ahead/behind required_date"
+      - name: delivery_status
+        description: "Not Shipped / On Time / Late"
+      - name: is_on_time
+        description: "1 if shipped <= required, 0 otherwise"
+        tests:
+          - accepted_values:
+              values: [0, 1]
+      - name: is_shipped
+        description: "1 if shipped_date is not null, 0 otherwise"
+        tests:
+          - accepted_values:
+              values: [0, 1]
+              
+  - name: stg_order_details
+    description: "Order items with calculated totals (Composite PK: order_id + product_id)"
+    columns:
+      - name: line_item_key
+        description: "Surrogate key: hash of (order_id, product_id)"
+        tests:
+          - unique
+          - not_null
+      - name: order_id
+        description: "Foreign Key to orders (part of composite PK)"
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_orders')
+              field: order_id
+      - name: product_id
+        description: "Foreign Key to products (part of composite PK)"
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_products')
+              field: product_id
+      - name: unit_price
+        description: "Price at time of purchase"
+        tests:
+          - not_null
+      - name: quantity
+        description: "Number of units ordered"
+        tests:
+          - not_null
+      - name: line_total
+        description: "Calculated: quantity * unit_price"
+        tests:
+          - not_null

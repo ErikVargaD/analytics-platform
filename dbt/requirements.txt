@@ -1,0 +1,17 @@
+# ---------------------------------------------------------------- #
+# dbt Python Requirements
+# ---------------------------------------------------------------- #
+
+# Core dbt with Snowflake adapter
+dbt-core>=1.7.0,<2.0.0
+dbt-snowflake>=1.7.0,<2.0.0
+
+# dbt packages
+dbt-utils>=1.1.0
+
+# Testing and quality
+sqlfluff>=2.3.0
+sqlfluff-templater-dbt>=2.3.0
+
+# Optional: For local development
+dbt-expectations>=0.10.0

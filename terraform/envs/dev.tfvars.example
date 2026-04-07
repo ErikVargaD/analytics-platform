@@ -1,0 +1,39 @@
+environment = "dev"
+
+# AWS Configuration
+aws_region         = "us-east-1"
+vpc_cidr           = "10.0.0.0/16"
+availability_zones = ["us-east-1a", "us-east-1b"]
+
+# S3 Configuration
+s3_bucket_name = "analytics-platform-dev-data-lake-YOUR-NAME"  # Must be globally unique
+
+# S3 Lifecycle
+s3_lifecycle_rules = [
+  {
+    id                         = "archive_dev_data"
+    enabled                    = true
+    transition_days_to_ia      = 30
+    transition_days_to_glacier = 90
+    expiration_days            = 180
+  }
+]
+
+# export TF_VAR_snowflake_account="abc12345.us-east-1"
+# export TF_VAR_snowflake_user="your_username"
+# export TF_VAR_snowflake_password="your_password"
+
+snowflake_warehouse_size = "XSMALL"
+snowflake_external_id    = "snowflake_dev_external_id"
+
+# Snowflake AWS account ID
+snowflake_aws_account_id = ""
+
+# Airbyte Configuration (optional)
+airbyte_server_url = "http://localhost:8000"
+
+# PostgreSQL source (optional - only if syncing from real database)
+postgres_host     = "" 
+postgres_database = ""
+postgres_user     = ""  # Set via TF_VAR_postgres_user
+# postgres_password - Set via TF_VAR_postgres_password

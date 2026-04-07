@@ -1,0 +1,94 @@
+# ---------------------------------------------------------------- #
+#         Airbyte Source: PostgreSQL - Ecommerce Database          #
+#   Configuration for extracting data from a PostgreSQL instance   #
+# ---------------------------------------------------------------- #
+
+apiVersion: airbyte.io/v1alpha1
+kind: Source
+metadata:
+  name: postgres-ecommerce
+  labels:
+    app: analytics-platform
+    environment: dev
+
+spec:
+  sourceDefinitionId: decd338e-5647-4c0b-adf4-da0e75f5a750  # Postgres source
+  
+  connectionConfiguration:
+    host: postgres.example.com
+    port: 5432
+    database: ecommerce
+    username: airbyte_user          # Read-only user created in source
+    password: ${POSTGRES_PASSWORD}  # From environment variable or AWS Secrets
+    ssl: true
+    
+    replication_method:
+      method: CDC  # Change Data Capture (for incremental) or STANDARD (full refresh each time)
+    
+    # Tables to sync
+    schemas:
+      - public
+    
+    tables:
+      - name: customers
+        sync_mode: full_refresh_overwrite
+        destination_sync_mode: overwrite
+        primary_key:
+          - customer_id
+        
+      - name: employees
+        sync_mode: full_refresh_overwrite
+        destination_sync_mode: overwrite
+        primary_key:
+          - employee_id
+        
+      - name: categories
+        sync_mode: full_refresh_overwrite
+        destination_sync_mode: overwrite
+        primary_key:
+          - category_id
+          
+      - name: suppliers
+        sync_mode: full_refresh_overwrite
+        destination_sync_mode: overwrite
+        primary_key:
+          - supplier_id
+          
+      - name: products
+        sync_mode: full_refresh_overwrite
+        destination_sync_mode: overwrite
+        primary_key:
+          - product_id
+          
+      - name: orders
+        sync_mode: incremental_append
+        destination_sync_mode: append
+        primary_key:
+          - order_id
+        cursor_field: order_date  # Track new orders by date
+        
+      - name: order_details
+        sync_mode: incremental_append
+        destination_sync_mode: append
+        primary_key:
+          - order_id
+          - product_id
+        cursor_field: order_id  # Track by order_id
+
+  destinationConfiguration:
+    destination_type: s3
+    s3_bucket_name: my-analytics-data-lake
+    s3_bucket_path: raw/ecommerce
+    s3_bucket_region: eu-west-3
+    format:
+      format_type: Parquet
+      compression_codec: SNAPPY
+    
+  # Sync schedule
+  schedule:
+    scheduleType: cron
+    cronExpression: "0 1 * * *"  # Daily at 1 AM
+    timezone: UTC
+    
+  normalization:
+    option: raw

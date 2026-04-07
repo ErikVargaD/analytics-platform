@@ -1,0 +1,16 @@
+CustomerID,CompanyName,ContactName,Address,City,Region,PostalCode,Country,Phone
+ALFKI,Alfreds Futterkiste,Maria Anders,Obere Str. 57,Berlin,,12209,Germany,030-0074321
+ANATR,Ana Trujillo Emparedados y helados,Ana Trujillo,Avda. de la Constitución 2222,México D.F.,,05021,Mexico,( 5) 555-4729
+ANTON,Antonio Moreno Taquería,Antonio Moreno,Mataderos 2312,México D.F.,,05023,Mexico,(5) 555-3932
+AROUT,Around the Horn,Thomas Hardy,120 Hanover Sq.,London,,WA1 1DP,UK,(171) 555-7788
+BERGS,Berglunds snabbköp,Christina Berglund,Berguvsvägen 8,Luleå,,S-958 22,Sweden,0921-12 34 65
+BLAUS,Blauer See Delikatessen,Hanna Moos,Forsterstr. 57,Mannheim,,68306,Germany,0621-08460
+BLONP,Blondesddsl père et fils,Frédérique Citeaux,24 place Kléber,Strasbourg,,67000,France,88.60.15.31
+BOLID,Bólido Comidas preparadas,Martín Sommer,C/ Araquil 67,Madrid,,28023,Spain,(91) 555 22 82
+BONAP,Bon app,Laurence Lebihan,12 rue des Bouchers,Marseille,,13008,France,91.24.45.40
+BOTTM,Bottom-Dollar Markets,Elizabeth Lincoln,23 Tsawassen Blvd.,Tsawassen,BC,T2F 8M4,Canada,(604) 555-4729
+BSBEV,B's Beverages,Victoria Ashworth,Fauntleroy Circus,London,,EC2 5NT,UK,(171) 555-1212
+CACTU,Cactus Comidas para llevar,Patricio Simpson,Cerrito 333,Buenos Aires,,1010,Argentina,(1) 135-5555
+CENTC,Centro comercial Moctezuma,Francisco Chang,Sierras de Granada 9993,México D.F.,,05022,Mexico,(5) 555-3392
+CHOPS,Chop-suey Chinese,Yang Wang,Hauptstr. 29,Bern,,3012,Switzerland,0452-076545
+COMMI,Comércio Mineiro,Pedro Afonso,Av. dos Lusíadas 23,Sao Paulo,SP,05432-043,Brazil,(11) 555-7647

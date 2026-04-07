@@ -1,0 +1,51 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema",
+  "title": "Page View Event",
+  "description": "Schema for tracking page view events on the e-commerce website",
+  "type": "object",
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "description": "Unique identifier for this event (UUID)",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "event_name": {
+      "type": "string",
+      "description": "Type of event",
+      "enum": ["page_view"]
+    },
+    "user_id": {
+      "type": ["string", "null"],
+      "description": "Customer ID if logged in, null for anonymous users"
+    },
+    "session_id": {
+      "type": "string",
+      "description": "Browser session identifier (groups related events)"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the event occurred (ISO 8601 format)"
+    },
+    "page_url": {
+      "type": "string",
+      "format": "uri",
+      "description": "Full URL of the page viewed"
+    },
+    "page_title": {
+      "type": "string",
+      "description": "HTML title of the page"
+    },
+    "referrer": {
+      "type": ["string", "null"],
+      "description": "URL of the referring page (where the user came from)"
+    },
+    "device_type": {
+      "type": "string",
+      "enum": ["desktop", "mobile", "tablet"],
+      "description": "Type of device used to access the site"
+    }
+  },
+  "required": ["event_id", "event_name", "session_id", "timestamp", "page_url", "device_type"],
+  "additionalProperties": false
+}

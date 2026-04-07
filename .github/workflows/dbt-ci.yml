@@ -1,0 +1,245 @@
+name: dbt CI/CD
+
+on:
+  pull_request:
+    paths:
+      - 'dbt/**'
+      - '.github/workflows/dbt-ci.yml'
+  push:
+    branches:
+      - main
+      - develop
+    paths:
+      - 'dbt/**'
+  workflow_dispatch:  # Allow manual trigger
+
+env:
+  DBT_PROFILES_DIR: dbt/
+  PYTHON_VERSION: '3.11'
+
+jobs:
+  # --------------------------------------------------------------------------
+  # Job 1: Lint and Test dbt Models
+  # --------------------------------------------------------------------------
+  dbt-test:
+    name: dbt Lint & Test
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: 'pip'
+      
+      - name: Install dbt and dependencies
+        run: |
+          cd dbt
+          pip install --upgrade pip
+          pip install -r requirements.txt
+      
+      - name: Create dbt profiles.yml
+        run: |
+          mkdir -p ~/.dbt
+          cat > ~/.dbt/profiles.yml << EOF
+          analytics_platform:
+            target: ci
+            outputs:
+              ci:
+                type: snowflake
+                account: ${{ secrets.SNOWFLAKE_ACCOUNT }}
+                user: ${{ secrets.SNOWFLAKE_USER }}
+                password: ${{ secrets.SNOWFLAKE_PASSWORD }}
+                role: ${{ secrets.SNOWFLAKE_ROLE }}
+                warehouse: ${{ secrets.SNOWFLAKE_WAREHOUSE }}
+                database: ${{ secrets.SNOWFLAKE_CI_DATABASE }}
+                schema: PUBLIC
+                threads: 4
+          EOF
+      
+      - name: Install dbt packages
+        run: |
+          cd dbt
+          dbt deps
+      
+      - name: Check dbt project structure
+        run: |
+          cd dbt
+          dbt debug
+      
+      - name: Parse dbt project
+        run: |
+          cd dbt
+          dbt parse
+      
+      - name: Lint dbt models with SQLFluff
+        run: |
+          cd dbt
+          pip install sqlfluff sqlfluff-templater-dbt
+          sqlfluff lint models/ --dialect snowflake
+        continue-on-error: true
+      
+      - name: Run dbt compile
+        run: |
+          cd dbt
+          dbt compile
+      
+      - name: Run dbt tests
+        if: github.event_name == 'pull_request'
+        run: |
+          cd dbt
+          dbt test --select test_type:schema
+  
+  # --------------------------------------------------------------------------
+  # Job 2: Build dbt Models (on main branch only)
+  # --------------------------------------------------------------------------
+  dbt-run:
+    name: dbt Run & Test
+    runs-on: ubuntu-latest
+    needs: dbt-test
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: 'pip'
+      
+      - name: Install dbt
+        run: |
+          cd dbt
+          pip install --upgrade pip
+          pip install -r requirements.txt
+      
+      - name: Create dbt profiles.yml
+        run: |
+          mkdir -p ~/.dbt
+          cat > ~/.dbt/profiles.yml << EOF
+          analytics_platform:
+            target: prod
+            outputs:
+              prod:
+                type: snowflake
+                account: ${{ secrets.SNOWFLAKE_ACCOUNT }}
+                user: ${{ secrets.SNOWFLAKE_USER }}
+                password: ${{ secrets.SNOWFLAKE_PASSWORD }}
+                role: ${{ secrets.SNOWFLAKE_ROLE }}
+                warehouse: ${{ secrets.SNOWFLAKE_WAREHOUSE }}
+                database: ${{ secrets.SNOWFLAKE_PROD_DATABASE }}
+                schema: PUBLIC
+                threads: 8
+          EOF
+      
+      - name: Install dbt packages
+        run: |
+          cd dbt
+          dbt deps
+      
+      - name: Run dbt source freshness
+        run: |
+          cd dbt
+          dbt source freshness
+      
+      - name: Run dbt models (staging)
+        run: |
+          cd dbt
+          dbt run --select staging
+      
+      - name: Test staging models
+        run: |
+          cd dbt
+          dbt test --select staging
+      
+      - name: Run dbt models (marts)
+        run: |
+          cd dbt
+          dbt run --select marts
+      
+      - name: Test marts models
+        run: |
+          cd dbt
+          dbt test --select marts
+      
+      - name: Generate dbt docs
+        run: |
+          cd dbt
+          dbt docs generate
+      
+      - name: Upload dbt artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: dbt-artifacts
+          path: |
+            dbt/target/manifest.json
+            dbt/target/catalog.json
+            dbt/target/run_results.json
+          retention-days: 30
+  
+  # --------------------------------------------------------------------------
+  # Job 3: Generate and Deploy dbt Documentation
+  # --------------------------------------------------------------------------
+  dbt-docs:
+    name: Generate dbt Docs
+    runs-on: ubuntu-latest
+    needs: dbt-run
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      
+      - name: Install dbt
+        run: |
+          cd dbt
+          pip install --upgrade pip
+          pip install -r requirements.txt
+      
+      - name: Create dbt profiles.yml
+        run: |
+          mkdir -p ~/.dbt
+          cat > ~/.dbt/profiles.yml << EOF
+          analytics_platform:
+            target: prod
+            outputs:
+              prod:
+                type: snowflake
+                account: ${{ secrets.SNOWFLAKE_ACCOUNT }}
+                user: ${{ secrets.SNOWFLAKE_USER }}
+                password: ${{ secrets.SNOWFLAKE_PASSWORD }}
+                role: ${{ secrets.SNOWFLAKE_ROLE }}
+                warehouse: ${{ secrets.SNOWFLAKE_WAREHOUSE }}
+                database: ${{ secrets.SNOWFLAKE_PROD_DATABASE }}
+                schema: PUBLIC
+                threads: 4
+          EOF
+      
+      - name: Install dbt packages
+        run: |
+          cd dbt
+          dbt deps
+      
+      - name: Generate dbt docs
+        run: |
+          cd dbt
+          dbt docs generate
+      
+      # Optional: Deploy to GitHub Pages or S3
+      - name: Deploy dbt docs to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v3
+        if: github.ref == 'refs/heads/main'
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dbt/target
+          destination_dir: dbt-docs

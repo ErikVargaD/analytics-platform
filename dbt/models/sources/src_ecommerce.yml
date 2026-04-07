@@ -1,0 +1,242 @@
+# ---------------------------------------------------------------- #
+# Source definitions for the E-Commerce schema
+# ---------------------------------------------------------------- #
+
+version: 2
+
+sources:
+  - name: ecommerce
+    description: "E-commerce database - loaded from CSV files (dev) or Parquet files (prod) via S3 to Snowflake RAW"
+    database: "{{ env_var('SNOWFLAKE_RAW_DB', 'DEV_RAW') }}"
+    schema: PUBLIC
+    
+    # Freshness check - alert if data hasn't been updated
+    freshness:
+      warn_after: {count: 24, period: hour}
+      error_after: {count: 48, period: hour}
+    
+    tables:
+      # ---------------------------------------------------------------- #
+      # CUSTOMERS
+      # ---------------------------------------------------------------- #
+      - name: customers
+        description: "Customer master data"
+        columns:
+          - name: customer_id
+            description: "5-character customer code (Primary Key)"
+            tests:
+              - unique
+              - not_null
+          - name: company_name
+            description: "Customer company name"
+            tests:
+              - not_null
+          - name: contact_name
+            description: "Primary contact person name"
+          - name: address
+            description: "Street address"
+          - name: city
+            description: "City name"
+          - name: region
+            description: "State/region/province"
+          - name: postal_code
+            description: "Postal/ZIP code"
+          - name: country
+            description: "Country name"
+          - name: phone
+            description: "Contact phone number"
+      
+      # ---------------------------------------------------------------- #
+      # EMPLOYEES
+      # ---------------------------------------------------------------- #
+      - name: employees
+        description: "Employee master data with manager hierarchy"
+        columns:
+          - name: employee_id
+            description: "Auto-incrementing employee ID (Primary Key)"
+            tests:
+              - unique
+              - not_null
+          - name: last_name
+            description: "Employee last name"
+            tests:
+              - not_null
+          - name: first_name
+            description: "Employee first name"
+            tests:
+              - not_null
+          - name: title
+            description: "Job title"
+          - name: birth_date
+            description: "Date of birth"
+          - name: hire_date
+            description: "Date employee was hired"
+          - name: address
+            description: "Street address"
+          - name: city
+            description: "City name"
+          - name: region
+            description: "State/region/province"
+          - name: postal_code
+            description: "Postal/ZIP code"
+          - name: country
+            description: "Country name"
+          - name: phone
+            description: "Contact phone number"
+          - name: reports_to
+            description: "Manager's employee_id (self-referencing FK)"
+          - name: salary
+            description: "Annual salary"
+            tests:
+              - not_null
+      
+      # ---------------------------------------------------------------- #
+      # CATEGORIES
+      # ---------------------------------------------------------------- #
+      - name: categories
+        description: "Product categories"
+        columns:
+          - name: category_id
+            description: "Auto-incrementing category ID (Primary Key)"
+            tests:
+              - unique
+              - not_null
+          - name: category_name
+            description: "Category name"
+            tests:
+              - unique
+              - not_null
+          - name: description
+            description: "Category description"
+      
+      # ---------------------------------------------------------------- #
+      # SUPPLIERS
+      # ---------------------------------------------------------------- #
+      - name: suppliers
+        description: "Product suppliers"
+        columns:
+          - name: supplier_id
+            description: "Auto-incrementing supplier ID (Primary Key)"
+            tests:
+              - unique
+              - not_null
+          - name: company_name
+            description: "Supplier company name"
+            tests:
+              - not_null
+          - name: contact_name
+            description: "Primary contact person"
+          - name: address
+            description: "Street address"
+          - name: city
+            description: "City name"
+          - name: region
+            description: "State/region/province"
+          - name: postal_code
+            description: "Postal code"
+          - name: country
+            description: "Country name"
+          - name: phone
+            description: "Contact phone number"
+      
+      # ---------------------------------------------------------------- #
+      # PRODUCTS
+      # ---------------------------------------------------------------- #
+      - name: products
+        description: "Product catalog"
+        columns:
+          - name: product_id
+            description: "Auto-incrementing product ID (Primary Key)"
+            tests:
+              - unique
+              - not_null
+          - name: product_name
+            description: "Product name"
+            tests:
+              - not_null
+          - name: supplier_id
+            description: "Foreign Key to suppliers"
+            tests:
+              - not_null
+              - relationships:
+                  to: source('ecommerce', 'suppliers')
+                  field: supplier_id
+          - name: category_id
+            description: "Foreign Key to categories"
+            tests:
+              - not_null
+              - relationships:
+                  to: source('ecommerce', 'categories')
+                  field: category_id
+          - name: unit_price
+            description: "Current price per unit"
+            tests:
+              - not_null
+          - name: units_in_stock
+            description: "Current inventory quantity"
+            tests:
+              - not_null
+      
+      # ---------------------------------------------------------------- #
+      # ORDERS
+      # ---------------------------------------------------------------- #
+      - name: orders
+        description: "Customer orders"
+        columns:
+          - name: order_id
+            description: "Auto-incrementing order ID (Primary Key)"
+            tests:
+              - unique
+              - not_null
+          - name: customer_id
+            description: "Foreign Key to customers"
+            tests:
+              - relationships:
+                  to: source('ecommerce', 'customers')
+                  field: customer_id
+          - name: employee_id
+            description: "Employee who processed the order"
+            tests:
+              - not_null
+              - relationships:
+                  to: source('ecommerce', 'employees')
+                  field: employee_id
+          - name: order_date
+            description: "Date order was placed"
+          - name: required_date
+            description: "Date customer needs the order"
+          - name: shipped_date
+            description: "Date order was actually shipped"
+          - name: ship_address
+            description: "Shipping street address"
+          - name: ship_postal_code
+            description: "Shipping postal code"
+      
+      # ---------------------------------------------------------------- #
+      # ORDER_DETAILS
+      # ---------------------------------------------------------------- #
+      - name: order_details
+        description: "Order items (Composite PK: order_id + product_id)"
+        columns:
+          - name: order_id
+            description: "Foreign Key to orders (part of composite PK)"
+            tests:
+              - not_null
+              - relationships:
+                  to: source('ecommerce', 'orders')
+                  field: order_id
+          - name: product_id
+            description: "Foreign Key to products (part of composite PK)"
+            tests:
+              - not_null
+              - relationships:
+                  to: source('ecommerce', 'products')
+                  field: product_id
+          - name: unit_price
+            description: "Price at time of purchase"
+            tests:
+              - not_null
+          - name: quantity
+            description: "Number of units ordered"
+            tests:
+              - not_null

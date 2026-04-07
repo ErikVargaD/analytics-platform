@@ -1,0 +1,63 @@
+name: 'analytics_platform'
+version: '1.0.0'
+config-version: 2
+
+profile: 'analytics_platform'
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+target-path: "target"
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+models:
+  analytics_platform:
+    sources:
+      +materialized: view
+      
+    staging:
+      +materialized: view
+      +database: "{{ env_var('SNOWFLAKE_STAGING_DB', 'DEV_STAGING') }}"
+      +schema: public
+      +tags: ['staging']
+      
+    marts:
+      +database: "{{ env_var('SNOWFLAKE_ANALYTICS_DB', 'DEV_ANALYTICS') }}"
+      +schema: public
+      
+      dimensions:
+        +materialized: table
+        +tags: ['marts', 'dimension']
+        
+      facts:
+        +materialized: table
+        +tags: ['marts', 'fact']
+
+seeds:
+  analytics_platform:
+    +schema: seeds
+
+snapshots:
+  analytics_platform:
+    +target_database: "{{ env_var('SNOWFLAKE_ANALYTICS_DB', 'DEV_ANALYTICS') }}"
+    +target_schema: snapshots
+
+tests:
+  analytics_platform:
+    +store_failures: true
+    +schema: test_results
+
+# Documentation
+vars:
+  # Version and metadata (manual setup)
+  start_date: '2023-01-01'
+  
+  # Custom variables for use in models
+  high_value_threshold: 1000
+  vip_threshold: 5000

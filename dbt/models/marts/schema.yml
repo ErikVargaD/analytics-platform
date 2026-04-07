@@ -1,0 +1,413 @@
+# ---------------------------------------------------------------- #
+# Tests, documentation, and metrics for mart models                #
+# Complete column documentation                                    #
+# ---------------------------------------------------------------- #
+
+version: 2
+
+models:
+  # ---------------------------------------------------------------- #
+  #                            DIMENSIONS                            #
+  # ---------------------------------------------------------------- #
+  - name: dim_customers
+    description: "Customer dimension with lifetime value and segmentation"
+    columns:
+      - name: customer_id
+        description: "5-character customer code (Primary Key)"
+        tests:
+          - unique
+          - not_null
+      - name: company_name
+        description: "Customer company name"
+        tests:
+          - not_null
+      - name: contact_name
+        description: "Primary contact person"
+      - name: city
+        description: "Customer city"
+      - name: region
+        description: "Customer state/region"
+      - name: postal_code
+        description: "Customer postal code"
+      - name: country
+        description: "Customer country"
+      - name: phone
+        description: "Customer phone number"
+      - name: total_orders
+        description: "Count of orders placed by this customer"
+      - name: lifetime_value
+        description: "Total revenue from all customer orders"
+      - name: avg_order_value
+        description: "Average order size for this customer"
+      - name: avg_delivery_time
+        description: "Average days to ship orders"
+      - name: on_time_delivery_pct
+        description: "Percentage of orders delivered on time"
+      - name: first_order_date
+        description: "Date of customer's first order"
+      - name: last_order_date
+        description: "Date of customer's most recent order"
+      - name: days_since_last_order
+        description: "Days between last order and today"
+      - name: customer_segment
+        description: "Value-based segmentation: Prospect, Low Value, Mid Value, High Value, VIP"
+        tests:
+          - accepted_values:
+              values: ['Prospect', 'Low Value', 'Mid Value', 'High Value', 'VIP']
+      - name: activity_status
+        description: "Customer activity status: Never Ordered, Churned, At Risk, Active"
+        tests:
+          - accepted_values:
+              values: ['Never Ordered', 'Churned', 'At Risk', 'Active']
+              
+  - name: dim_products
+    description: "Product catalog with category and supplier details"
+    columns:
+      - name: product_id
+        description: "Auto-incrementing product ID (Primary Key)"
+        tests:
+          - unique
+          - not_null
+      - name: product_name
+        description: "Product name"
+        tests:
+          - not_null
+      - name: category_id
+        description: "Foreign Key to categories"
+      - name: category_name
+        description: "Product category name"
+        tests:
+          - not_null
+      - name: category_description
+        description: "Category description"
+      - name: supplier_id
+        description: "Foreign Key to suppliers"
+      - name: supplier_name
+        description: "Supplier company name"
+      - name: supplier_city
+        description: "Supplier city"
+      - name: supplier_country
+        description: "Supplier country"
+      - name: unit_price
+        description: "Current price per unit"
+        tests:
+          - not_null
+      - name: units_in_stock
+        description: "Current inventory quantity"
+      - name: stock_status
+        description: "Out of Stock / Low Stock / In Stock"
+      - name: is_available
+        description: "1 if in stock, 0 if out of stock"
+          
+  - name: dim_employees
+    description: "Employee dimension with manager hierarchy"
+    columns:
+      - name: employee_id
+        description: "Auto-incrementing employee ID (Primary Key)"
+        tests:
+          - unique
+          - not_null
+      - name: full_name
+        description: "Full name (first + last)"
+        tests:
+          - not_null
+      - name: first_name
+        description: "Employee first name"
+      - name: last_name
+        description: "Employee last name"
+      - name: title
+        description: "Job title"
+      - name: hire_date
+        description: "Date hired"
+      - name: years_of_service
+        description: "Years since hire date"
+      - name: salary
+        description: "Annual salary in USD"
+      - name: manager_id
+        description: "Manager's employee_id (reports_to)"
+      - name: manager_name
+        description: "Manager's full name"
+      - name: manager_title
+        description: "Manager's job title"
+      - name: birth_date
+        description: "Date of birth"
+      - name: age
+        description: "Current age"
+      - name: city
+        description: "Employee city"
+      - name: region
+        description: "Employee state/region"
+      - name: postal_code
+        description: "Employee postal code"
+      - name: country
+        description: "Employee country"
+      - name: phone
+        description: "Employee phone number"
+      - name: employee_level
+        description: "Executive / Manager / Support / Individual Contributor"
+        tests:
+          - accepted_values:
+              values: ['Executive', 'Manager', 'Support', 'Individual Contributor']
+      - name: tenure_band
+        description: "New Hire / Junior / Mid-Level / Senior"
+              
+  - name: dim_date
+    description: "Calendar dimension for time-based analysis"
+    columns:
+      - name: date_key
+        description: "Primary key in YYYYMMDD format"
+        tests:
+          - unique
+          - not_null
+      - name: full_date
+        description: "Full date value"
+        tests:
+          - unique
+          - not_null
+      - name: year
+        description: "Calendar year"
+      - name: quarter
+        description: "Calendar quarter (1-4)"
+      - name: month
+        description: "Calendar month (1-12)"
+      - name: week_of_year
+        description: "Week number (1-53)"
+      - name: day_of_week
+        description: "Day of week (1=Monday, 7=Sunday)"
+      - name: day_of_month
+        description: "Day of month (1-31)"
+      - name: day_of_year
+        description: "Day of year (1-366)"
+      - name: year_month
+        description: "YYYY-MM format"
+      - name: year_quarter
+        description: "YYYY-Q format"
+      - name: month_name_short
+        description: "3-letter month abbreviation"
+      - name: month_name_long
+        description: "Full month name"
+      - name: day_name_short
+        description: "3-letter day abbreviation"
+      - name: day_name_long
+        description: "Full day name"
+      - name: fiscal_year
+        description: "Fiscal year"
+      - name: fiscal_quarter
+        description: "Fiscal quarter"
+      - name: is_weekend
+        description: "1 if Saturday/Sunday, 0 otherwise"
+      - name: is_month_start
+        description: "1 if first day of month"
+      - name: is_month_end
+        description: "1 if last day of month"
+      - name: is_today
+        description: "1 if today's date"
+      - name: is_yesterday
+        description: "1 if yesterday's date"
+      - name: is_current_week
+        description: "1 if in current week"
+      - name: is_current_month
+        description: "1 if in current month"
+  
+  # ---------------------------------------------------------------- #
+  #                              FACTS                               #
+  # ---------------------------------------------------------------- #
+  - name: fct_orders
+    description: "Order-level fact table with aggregated totals from line items"
+    columns:
+      - name: order_id
+        description: "Primary Key - Auto-incrementing order ID"
+        tests:
+          - unique
+          - not_null
+      - name: customer_id
+        description: "FK to dim_customers"
+        tests:
+          - relationships:
+              to: ref('dim_customers')
+              field: customer_id
+      - name: employee_id
+        description: "FK to dim_employees"
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_employees')
+              field: employee_id
+      - name: order_date
+        description: "Date order was placed"
+        tests:
+          - not_null
+      - name: required_date
+        description: "Date customer needs the order"
+      - name: shipped_date
+        description: "Date order was shipped"
+      - name: days_to_ship
+        description: "Days between order and ship dates"
+      - name: days_early_late
+        description: "Days ahead/behind required date"
+      - name: delivery_status
+        description: "Not Shipped / On Time / Late"
+      - name: is_on_time
+        description: "1 if delivered on time, 0 otherwise"
+        tests:
+          - accepted_values:
+              values: [0, 1]
+      - name: is_shipped
+        description: "1 if shipped, 0 otherwise"
+        tests:
+          - accepted_values:
+              values: [0, 1]
+      - name: line_item_count
+        description: "Number of different products in this order"
+      - name: order_total
+        description: "Sum of all line_total from order_details"
+        tests:
+          - not_null
+      - name: total_quantity
+        description: "Sum of all quantities ordered"
+      - name: avg_unit_price
+        description: "Average unit price across all line items"
+              
+  - name: fct_order_items
+    description: "Order item grain fact table with denormalized dimensions (Grain: one row per order-product combination)"
+    columns:
+      - name: line_item_key
+        description: "Surrogate key - hash of (order_id, product_id)"
+        tests:
+          - unique
+          - not_null
+      - name: order_id
+        description: "FK to orders"
+        tests:
+          - not_null
+      - name: product_id
+        description: "FK to products"
+        tests:
+          - not_null
+      - name: customer_id
+        description: "FK to dim_customers"
+        tests:
+          - relationships:
+              to: ref('dim_customers')
+              field: customer_id
+      - name: employee_id
+        description: "FK to dim_employees"
+      - name: order_date_key
+        description: "FK to dim_date (YYYYMMDD format)"
+      - name: order_date
+        description: "Date order was placed"
+      - name: required_date
+        description: "Date customer needs the order"
+      - name: shipped_date
+        description: "Date order was shipped"
+      - name: customer_name
+        description: "Denormalized customer company name"
+      - name: customer_city
+        description: "Denormalized customer city"
+      - name: customer_country
+        description: "Denormalized customer country"
+      - name: product_name
+        description: "Denormalized product name"
+      - name: category_name
+        description: "Denormalized category name"
+      - name: supplier_name
+        description: "Denormalized supplier name"
+      - name: product_stock_status
+        description: "Denormalized product stock status"
+      - name: employee_name
+        description: "Denormalized employee full name"
+      - name: employee_title
+        description: "Denormalized employee job title"
+      - name: quantity
+        description: "Quantity ordered"
+        tests:
+          - not_null
+      - name: unit_price
+        description: "Price at time of purchase"
+        tests:
+          - not_null
+      - name: line_total
+        description: "Quantity * unit_price (same as revenue)"
+        tests:
+          - not_null
+      - name: days_to_ship
+        description: "Days between order and ship"
+      - name: days_early_late
+        description: "Days ahead/behind required date"
+      - name: is_on_time
+        description: "1 if shipped on time, 0 otherwise"
+      - name: is_shipped
+        description: "1 if shipped, 0 otherwise"
+      - name: current_product_price
+        description: "Current price from products table"
+      - name: price_variance
+        description: "Difference between order price and current price"
+      - name: was_discounted
+        description: "1 if purchased below current price, 0 otherwise"
+      - name: on_time_delivery_flag
+        description: "1 if delivered on time, 0 otherwise"
+      - name: revenue
+        description: "Line total (same as line_total)"
+        tests:
+          - not_null
+      - name: order_year
+        description: "Year order was placed"
+      - name: order_quarter
+        description: "Quarter order was placed"
+      - name: order_month
+        description: "Month order was placed"
+      - name: order_week
+        description: "Week order was placed"
+      - name: order_day_of_week
+        description: "Day of week order was placed"
+
+
+# ---------------------------------------------------------------- #
+#                   dbt Metrics (Semantic Layer)                   #
+# ---------------------------------------------------------------- #
+metrics:
+  - name: total_revenue
+    label: Total Revenue
+    description: "Sum of all order line item revenue"
+    type: simple
+    type_params:
+      measure:
+        name: revenue
+        agg: sum
+    
+  - name: order_count
+    label: Total Orders
+    description: "Count of distinct orders"
+    type: simple
+    type_params:
+      measure:
+        name: order_id
+        agg: count_distinct
+        
+  - name: avg_order_value
+    label: Average Order Value
+    description: "Average revenue per order"
+    type: derived
+    type_params:
+      expr: total_revenue / order_count
+      metrics:
+        - total_revenue
+        - order_count
+        
+  - name: on_time_delivery_rate
+    label: On-Time Delivery %
+    description: "Percentage of orders delivered on time"
+    type: simple
+    type_params:
+      measure:
+        name: on_time_delivery_flag
+        agg: avg
+        
+  - name: customer_count
+    label: Total Customers
+    description: "Count of distinct customers who placed orders"
+    type: simple
+    type_params:
+      measure:
+        name: customer_id
+        agg: count_distinct

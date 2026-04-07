@@ -1,0 +1,112 @@
+[
+  {
+    "event_id": "2a0e8400-e29b-41d4-a716-e46655440001",
+    "event_name": "page_view",
+    "user_id": null,
+    "session_id": "sess_abc123",
+    "timestamp": "2026-03-04T10:15:30Z",
+    "page_url": "https://shop.example.com/",
+    "page_title": "Home - Example E-commerce Store",
+    "referrer": "https://google.com/search?q=buy+chai+online",
+    "device_type": "desktop"
+  },
+  {
+    "event_id": "2a0e8400-e29b-41d4-a716-e46655440002",
+    "event_name": "page_view",
+    "user_id": null,
+    "session_id": "sess_abc123",
+    "timestamp": "2026-03-04T10:16:15Z",
+    "page_url": "https://shop.example.com/categories/beverages",
+    "page_title": "Beverages - Example E-commerce Store",
+    "referrer": "https://shop.example.com/",
+    "device_type": "desktop"
+  },
+  {
+    "event_id": "2a0e8400-e29b-41d4-a716-e46655440003",
+    "event_name": "page_view",
+    "user_id": null,
+    "session_id": "sess_abc123",
+    "timestamp": "2026-03-04T10:18:22Z",
+    "page_url": "https://shop.example.com/products/1/chai",
+    "page_title": "Chai - Product Details",
+    "referrer": "https://shop.example.com/categories/beverages",
+    "device_type": "desktop"
+  },
+  {
+    "event_id": "2a0e8400-e29b-41d4-a716-e46655440004",
+    "event_name": "page_view",
+    "user_id": "3ad99206-58f8-40fd-b0ef-276a785c91b4",
+    "session_id": "sess_abc123",
+    "timestamp": "2026-03-04T10:20:10Z",
+    "page_url": "https://shop.example.com/login",
+    "page_title": "Customer Login",
+    "referrer": "https://shop.example.com/products/1/chai",
+    "device_type": "desktop"
+  },
+  {
+    "event_id": "2a0e8400-e29b-41d4-a716-e46655440005",
+    "event_name": "page_view",
+    "user_id": "3ad99206-58f8-40fd-b0ef-276a785c91b4",
+    "session_id": "sess_abc123",
+    "timestamp": "2026-03-04T10:21:05Z",
+    "page_url": "https://shop.example.com/products/1/chai",
+    "page_title": "Chai - Product Details",
+    "referrer": "https://shop.example.com/login",
+    "device_type": "desktop"
+  },
+  {
+    "event_id": "2a0e8400-e29b-41d4-a716-e46655440006",
+    "event_name": "page_view",
+    "user_id": "3ad99206-58f8-40fd-b0ef-276a785c91b4",
+    "session_id": "sess_abc123",
+    "timestamp": "2026-03-04T10:22:30Z",
+    "page_url": "https://shop.example.com/cart",
+    "page_title": "Shopping Cart",
+    "referrer": "https://shop.example.com/products/1/chai",
+    "device_type": "desktop"
+  },
+  {
+    "event_id": "2a0e8400-e29b-41d4-a716-e46655440007",
+    "event_name": "page_view",
+    "user_id": "3ad99206-58f8-40fd-b0ef-276a785c91b4",
+    "session_id": "sess_abc123",
+    "timestamp": "2026-03-04T10:23:15Z",
+    "page_url": "https://shop.example.com/checkout",
+    "page_title": "Checkout",
+    "referrer": "https://shop.example.com/cart",
+    "device_type": "desktop"
+  },
+  {
+    "event_id": "2a0e8400-e29b-41d4-a716-e46655440008",
+    "event_name": "page_view",
+    "user_id": "f53943be-5b10-4d89-a779-a913a3556887",
+    "session_id": "sess_xyz789",
+    "timestamp": "2026-03-05T14:30:00Z",
+    "page_url": "https://shop.example.com/",
+    "page_title": "Home - Example E-commerce Store",
+    "referrer": null,
+    "device_type": "mobile"
+  },
+  {
+    "event_id": "2a0e8400-e29b-41d4-a716-e46655440009",
+    "event_name": "page_view",
+    "user_id": "f53943be-5b10-4d89-a779-a913a3556887",
+    "session_id": "sess_xyz789",
+    "timestamp": "2026-03-05T14:31:45Z",
+    "page_url": "https://shop.example.com/products/14/tofu",
+    "page_title": "Tofu - Product Details",
+    "referrer": "https://shop.example.com/",
+    "device_type": "mobile"
+  },
+  {
+    "event_id": "550e8400-e29b-41d4-a716-446655440010",
+    "event_name": "page_view",
+    "user_id": null,
+    "session_id": "sess_def456",
+    "timestamp": "2026-03-08T09:15:00Z",
+    "page_url": "https://shop.example.com/categories/seafood",
+    "page_title": "Seafood - Example E-commerce Store",
+    "referrer": "https://facebook.com",
+    "device_type": "tablet"
+  }
+]
